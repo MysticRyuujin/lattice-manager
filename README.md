@@ -13,7 +13,7 @@ This is a maintained fork of [GridPlus/lattice-manager](https://github.com/GridP
 | Runtime and tools | Node 16, TypeScript 4, Vite 4, vitest 0.28 | Node 24 LTS, TypeScript 7, Vite 8, vitest 5 |
 | UI | React 18, antd 4 | React 19, antd 6 |
 | Device SDK | gridplus-sdk 3.4 | gridplus-sdk 4.0 |
-| Image | `node:12`, runs the Vite dev server | Static files served by `nginx-unprivileged` on port 3001, as non-root (about 100 MB) |
+| Image | `node:12`, runs the Vite dev server | Static files served by the official `nginx` image on port 3001, as non-root |
 | Relay URL | `VITE_BASE_SIGNING_URL` had no effect | `VITE_BASE_SIGNING_URL` sets the default relay at build time |
 
 All other dependencies are at their latest versions.
