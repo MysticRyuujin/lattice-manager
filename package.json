@@ -21,7 +21,7 @@
     "gridplus-react-crypto": "0.0.5",
     "gridplus-sdk": "^4.0.0",
     "lodash": "^4.18.1",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
