@@ -3,13 +3,9 @@ import { defineConfig } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   define: {
     APP_VERSION: JSON.stringify(process.env.npm_package_version),
-    ENV: JSON.stringify(process.env.ENV),
-    BTC_DEFAULT_FEE_RATE: JSON.stringify(process.env.VITE_BTC_DEFAULT_FEE_RATE),
-    BTC_TX_BASE_URL: JSON.stringify(process.env.VITE_BTC_TX_BASE_URL),
-    BTC_TESTNET: JSON.stringify(process.env.VITE_BTC_TESTNET),
     "process.env": {},
   },
   server: {
@@ -36,4 +32,4 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: "build",
   },
-}));
+});

@@ -23,6 +23,9 @@ updates:
       # Move to the next Node LTS by hand, together with @types/node and .nvmrc.
       - dependency-name: node
         update-types: [version-update:semver-major]
+      # Stay on the nginx stable line (even minor versions). Move to the next one by hand.
+      - dependency-name: nginx
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: github-actions
     directory: /
