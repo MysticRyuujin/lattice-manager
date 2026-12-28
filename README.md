@@ -16,13 +16,12 @@ This is a maintained fork of [GridPlus/lattice-manager](https://github.com/GridP
 | Image | `node:12`, runs the Vite dev server | Static files served by the official `nginx` image on port 3001, as non-root |
 | Relay URL | `VITE_BASE_SIGNING_URL` had no effect | `VITE_BASE_SIGNING_URL` sets the default relay at build time |
 
-All other dependencies are at their latest versions.
-
 We also fixed these bugs:
 
 - **Signature validation:** `bs58` 6 returns a `Uint8Array`. The Validate Hardware page now converts it to a `Buffer`, so valid device signatures still verify.
 - **Connection Endpoint:** the settings page saved an invalid URL even when it showed an error. It now refuses to save it.
 - **Login data in logs:** the keyring login flow can put the device ID and password in the URL (`?loginCache=`). The nginx access log records the path only, never the query string or the Referer.
+- **Build settings:** `.env.sample` listed three `VITE_BTC_*` settings that never had an effect. They are gone.
 
 ### What we removed
 
@@ -32,10 +31,13 @@ We also fixed these bugs:
 
 ### Results
 
+The upstream results are from October 2026. The results of this fork are from a new build on 2026-12-28. An image gets new findings as it ages, so scan it or build it again from time to time.
+
 | Check | Upstream | This fork |
 |---|---|---|
 | `npm audit` | 59 findings (10 critical, 22 high) | 8 low findings from one advisory (see below) |
-| Unit and render tests | 21 | 41 |
+| Unit and render tests | 21 | 44 |
+| Trivy scan of the image | not recorded | 0 |
 | Browser smoke test | none | 4 checks against the built image |
 
 One advisory remains: [GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-848j-6mx2-7j84) in `elliptic` (severity low). No fixed release exists. `gridplus-sdk` 4 pins `elliptic`, and the app uses it directly to verify signatures. CI fails only on moderate or higher findings, so this advisory does not block it. Remove this note when a fix ships.
@@ -48,9 +50,27 @@ One advisory remains: [GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-8
 
 ### How we stay up to date
 
-- **CI** (`.github/workflows/ci.yml`) runs on each pull request, on each push to `master`, every Monday, and on demand. It runs `tsc`, vitest, `npm audit`, the image build, the smoke test and a Trivy scan. Results go to the Security tab.
-- **Dependabot** opens weekly pull requests for npm packages, the Docker base images and the GitHub Actions. It does not propose a new Node major version or a new Playwright version. Update those by hand: Node together with `@types/node` and `.nvmrc`, and Playwright together with the container tag in `test/e2e/run.sh`.
+- **CI** (`.github/workflows/ci.yml`) runs on each pull request, on each push to `master`, every Monday, and on demand. It runs `tsc`, vitest, `npm audit`, the image build, the smoke test and a Trivy scan. Results go to the Security tab. The scan covers a new build with the current Alpine updates. It does not cover an image that you built earlier.
+- **Dependabot** opens weekly pull requests for npm packages, the Docker base images and the GitHub Actions. GitHub turns off these weekly updates on a fork until you enable them: open **Insights → Dependency graph → Dependabot** in the repository. Security updates do not need this step. Each security update gets its own pull request, so if two advisories are open at once, `npm audit` fails on both. Fix them in one pull request.
+- **By hand:** Dependabot does not propose a new Node major version, a new nginx minor version or a new Playwright version. Use only the nginx stable line (even minor versions). Update Node together with `@types/node` and `.nvmrc`, and Playwright together with the container tag in `test/e2e/run.sh`.
 - **CodeQL** scans the TypeScript source, and **secret scanning** blocks pushes that contain credentials.
+
+## Privacy and security
+
+Device traffic goes only to the relay, but some screens call public services from your browser:
+
+| Feature | Service | Data sent |
+|---|---|---|
+| BTC wallet: balance and history | `blockchain.info` | Your BTC addresses |
+| BTC wallet: price | `api.blockchain.com` | None |
+| BTC wallet: fees and broadcast | `blockstream.info` | The signed transaction |
+| POAP claim on the Validate Hardware page | GridPlus cloud function | The claim data |
+
+The BTC wallet is hidden by default. It sends nothing until you choose a wallet type in Settings. The BTC pages also link to `blockchain.com`, and those links contain a transaction ID or your extended public key (xpub).
+
+- **Keyring logins:** a wallet can open the manager with `?keyring=<name>` to get your device ID and password. The manager sends them to the page that opened it and does not check which page that is. After the first login under a name, it sends them again without asking. Do not open the manager from a page that you do not trust.
+- **Saved login:** the device ID and password stay in the browser's localStorage until you log out. The device still asks for approval before it signs.
+- **Access:** the manager has no login of its own. Keep it, and the relay, on a private network.
 
 ## Technologies
 
